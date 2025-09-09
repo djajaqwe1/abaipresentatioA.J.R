@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Абай Құнанбайұлы — презентация</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa8b2;
+      --accent:#17b6b1;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071226 0%, #0f1724 100%);color:#e6eef6}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+
+    .presenter{width:100%;max-width:1100px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(2,6,23,0.6);display:grid;grid-template-columns: 1fr 320px;gap:20px}
+
+    .frame{position:relative;border-radius:12px;overflow:hidden;background:var(--card);padding:28px;display:flex;align-items:center;justify-content:center}
+    .slide{width:100%;height:540px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;align-items:start;}
+
+    .slide .title{font-size:28px;font-weight:700;letter-spacing:0.2px}
+    .slide .subtitle{color:var(--muted);font-size:14px}
+    .slide .content{font-size:18px;line-height:1.5;color:#d7e6ee;padding-top:6px}
+
+    .controls{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+    .btn{background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:10px 16px;border-radius:12px;color:var(--accent);cursor:pointer;font-weight:600;backdrop-filter: blur(4px);transition:transform .12s ease}
+    .btn:active{transform:scale(.98)}
+    .page{color:var(--muted);font-size:13px}
+
+    .side{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));}
+    .toc{display:flex;flex-direction:column;gap:10px}
+    .toc button{background:transparent;border:0;padding:10px;border-radius:10px;text-align:left;color:#cfe7ee;cursor:pointer}
+    .toc button:hover{background:rgba(255,255,255,0.02)}
+    .toc .active{background:linear-gradient(90deg, rgba(23,182,177,0.14), rgba(23,182,177,0.06));box-shadow:inset 0 0 0 1px rgba(23,182,177,0.06)}
+    .notes{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:980px){
+      .presenter{grid-template-columns:1fr;}
+      .frame{padding:18px}
+      .slide{height:480px}
+    }
+
+    .slide-anim{position:absolute;inset:0;padding:28px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;transform-origin:center;transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s ease}
+    .hidden{opacity:0;pointer-events:none}
+    .enter {transform:translateX(30px) scale(.98);opacity:0}
+    .active-slide{transform:translateX(0) scale(1);opacity:1}
+    .leave{transform:translateX(-30px) scale(.98);opacity:0}
+
+    .kbd{background:rgba(255,255,255,0.03);padding:4px 8px;border-radius:8px;font-weight:700;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="presenter" role="application" aria-label="Абай Құнанбаев туралы презентация">
+
+      <section class="frame">
+        <div id="slidesRoot" style="position:relative;width:100%;height:100%"></div>
+      </section>
+
+      <aside class="side">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div>
+            <div style="font-weight:800">Абай Құнанбаев</div>
+            <div style="font-size:12px;color:var(--muted)">Презентация — 11 слайд</div>
+          </div>
+          <div class="kbd">← →</div>
+        </div>
+
+        <div class="toc" id="tocRoot"></div>
+
+        <div class="notes">
+          <strong>Қолдану:</strong>
+          <ul style="padding-left:18px;margin-top:8px;color:var(--muted)">
+            <li>Навигация — батырмалар немесе пернетақтадағы стрелкалар.</li>
+            <li>Барлық слайдтар — тек мәтін, фотосуреттерсіз.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script>
+    const slidesData = [
+      {
+        title: 'Титулдық слайд',
+        subtitle: 'Жоба авторлары',
+        content: '<p><b>Автор:</b> Айкимбай Джалил</p><p><b>Оқытушы:</b> Далелова Г.С</p><p><b>Топ:</b> БҚ2503</p>'
+      },
+      {
+        title: 'Кіріспе',
+        subtitle: 'Абай деген кім?',
+        content: '<b>Абай Құнанбайұлы</b> — қазақ халқының ұлы ойшылы, ақыны және ағартушысы. Ол тек әдебиетте ғана емес, <span style="color:#17b6b1">қоғамдық өмірде</span> де үлкен із қалдырған тұлға. Оның шығармашылығы қазақ мәдениетінің дамуына жаңа серпін берді, ал ойлары бүгінгі күнге дейін өзекті.'
+      },
+      {
+        title: 'Отбасы және балалық шағы',
+        subtitle: 'Текті әулеттен шыққан',
+        content: 'Абай <b>1845 жылы</b> қазіргі Шығыс Қазақстан облысында дүниеге келген. Әкесі Құнанбай — беделді би, ал анасы Ұлжан — тәрбиелі, парасатты әйел болған. Балалық шағынан бастап ол <span style="color:#17b6b1">қазақ ауыз әдебиетін</span> естіп өсті, бұл оның шығармашылық жолына зор ықпал етті.'
+      },
+      {
+        title: 'Білімге құштарлық',
+        subtitle: 'Медресе және орыс мектебі',
+        content: 'Абай жас кезінде <b>медреседе</b> оқып, дін ілімін меңгерді. Кейіннен орыс мектебінде білім алып, Пушкин, Лермонтов сынды ақындармен танысты. Бұл екіжақты білім оған <span style="color:#17b6b1">шығыс пен батыс мәдениетін</span> ұштастыруға мүмкіндік берді.'
+      },
+      {
+        title: 'Ақындық жолы',
+        subtitle: 'Жастарды оятқан сөз',
+        content: 'Абай өлеңдерінде <b>адамгершілік</b>, <b>еңбек</b>, <b>ғылым-білім</b> тақырыптары кеңінен қамтылған. Ол жастарды жалқаулықтан арылып, ізденімпаздыққа шақырды. Оның өлеңдері арқылы <span style="color:#17b6b1">қазақ қоғамының кемшіліктері</span> сыналды.'
+      },
+      {
+        title: 'Қара сөздер',
+        subtitle: 'Философиялық мұра',
+        content: 'Абайдың <b>«Қара сөздері»</b> — қазақ әдебиетіндегі ерекше құбылыс. Бұл еңбектерінде ол адам болмысы, тәрбие, әділет, ар-ұят сияқты ұғымдарды талдады. Әрбір қара сөзінде <span style="color:#17b6b1">тәлім-тәрбиелік</span> мән жатыр.'
+      },
+      {
+        title: 'Музыкалық мұрасы',
+        subtitle: 'Әндері мен әуендері',
+        content: 'Абай 30-дан астам ән мен күй шығарған. Оның «Көзімнің қарасы», «Желсіз түнде жарық ай» сияқты әндері қазақ халқының <b>мәдени қазынасына</b> айналды. Бұл әндер әлі күнге дейін <span style="color:#17b6b1">халық арасында</span> шырқалады.'
+      },
+      {
+        title: 'Аудармашылық еңбегі',
+        subtitle: 'Әлем әдебиетімен таныстыру',
+        content: 'Абай Пушкиннің, Лермонтовтың, Крыловтың шығармаларын қазақ тіліне аударды. Ол арқылы қазақ оқырманы <b>әлемдік классиканы</b> танып-білді. Бұл аудармалар <span style="color:#17b6b1">қазақ әдебиетінің өрісін</span> кеңейтті.'
+      },
+      {
+        title: 'Қоғамдық көзқарасы',
+        subtitle: 'Әділет пен білімді насихаттаушы',
+        content: 'Абай халықты <b>білімге</b> шақырып, надандық пен жалқаулықты қатты сынады. Ол әділетті қоғам құру үшін әрбір адамның <span style="color:#17b6b1">жауапкершілігін</span> арттыру қажет екенін айтты.'
+      },
+      {
+        title: 'Мұрасы және ықпалы',
+        subtitle: 'Абайтану ғылымы',
+        content: 'XX ғасырдан бастап <b>Абайтану</b> ғылымы қалыптасты. Ғалымдар оның шығармашылығын зерттеп, кітаптарын бастырып шығарды. Бүгінде Абайдың атымен <span style="color:#17b6b1">университеттер, көшелер</span> мен мәдени орталықтар аталады.'
+      },
+      {
+        title: 'Қорытынды',
+        subtitle: 'Мәңгілік тұлға',
+        content: '<b>Абай Құнанбайұлы</b> — қазақ халқының рухани көсемі. Оның ойлары мен өсиеттері бүгінгі қоғам үшін де маңызды. Ол — <span style="color:#17b6b1">өткен мен болашақты жалғаушы көпір</span>. Абайды тану — өзімізді тану.'
+      }
+    ];
+
+    const slidesRoot = document.getElementById('slidesRoot');
+    const tocRoot = document.getElementById('tocRoot');
+
+    let current = 0;
+
+    function createSlideNode(data, idx){
+      const wrapper = document.createElement('article');
+      wrapper.className = 'slide-anim';
+      wrapper.setAttribute('data-index', idx);
+      wrapper.innerHTML = `
+        <div class=\"slide\">
+          <div>
+            <div class=\"title\">${data.title}</div>
+            <div class=\"subtitle\">${data.subtitle}</div>
+          </div>
+          <div class=\"content\">${data.content}</div>
+          <div class=\"controls\">
+            <button class=\"btn\" data-action=\"prev\">⟵ Артқа</button>
+            <div style=\"display:flex;gap:12px;align-items:center\">
+              <div class=\"page\">Слайд ${idx+1} / ${slidesData.length}</div>
+              <button class=\"btn\" data-action=\"next\">Алға ⟶</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      wrapper.querySelector('[data-action=\"prev\"]').addEventListener('click', ()=>goTo(idx-1));
+      wrapper.querySelector('[data-action=\"next\"]').addEventListener('click', ()=>goTo(idx+1));
+      return wrapper;
+    }
+
+    slidesData.forEach((s,i)=>{
+      const node = createSlideNode(s,i);
+      node.classList.add('hidden');
+      slidesRoot.appendChild(node);
+
+      const tbtn = document.createElement('button');
+      tbtn.innerText = `${i+1}. ${s.title}`;
+      tbtn.setAttribute('data-idx', i);
+      tbtn.addEventListener('click', ()=>goTo(i));
+      tocRoot.appendChild(tbtn);
+    });
+
+    function updateTOC(){
+      Array.from(tocRoot.children).forEach((b,idx)=>{
+        b.classList.toggle('active', idx===current);
+      })
+    }
+
+    function goTo(n){
+      if(n<0) n = slidesData.length-1;
+      if(n>=slidesData.length) n = 0;
+
+      const prev = slidesRoot.querySelector('.active-slide');
+      const next = slidesRoot.querySelector(`[data-index='${n}']`);
+      if(!next) return;
+
+      if(prev){
+        prev.classList.remove('active-slide');
+        prev.classList.add('leave');
+        setTimeout(()=>{ prev.classList.add('hidden'); prev.classList.remove('leave'); }, 350);
+      }
+
+      next.classList.remove('hidden');
+      next.classList.remove('enter');
+      void next.offsetWidth;
+      next.classList.add('active-slide');
+
+      current = n;
+      updateTOC();
+    }
+
+    window.addEventListener('keydown',(e)=>{
+      if(e.key === 'ArrowRight' || e.key === 'PageDown') goTo(current+1);
+      if(e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(current-1);
+    })
+
+    (function init(){
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
